@@ -47,91 +47,95 @@ const works = await Promise.all(
       meta: g.ja.data,
       title: localized.data.title,
       description: localized.data.description,
+      role: localized.data.role ?? g.ja.data.role,
+      impact: localized.data.impact ?? g.ja.data.impact,
+      impactNote: localized.data.impactNote ?? g.ja.data.impactNote,
+      periodStart: g.ja.data.period?.split(/[~〜]/)[0] ?? "",
       rendered,
     };
   }),
 );
+
+// おすすめ順: order の大きい順、同じなら新しい順。上から3つを大きく出す
+const byAppeal = [...works].sort(
+  (a, b) =>
+    (b.meta.order ?? 0) - (a.meta.order ?? 0) ||
+    b.periodStart.localeCompare(a.periodStart),
+);
+const featured = byAppeal.slice(0, 3);
+const others = byAppeal.slice(3);
 ---
 
-<section id="works" class="section section--light works">
+<section id="works" class="section works">
   <div class="container">
-    <header class="section-header fade-in">
-      <p class="section-label">{t(lang, "works.label")}</p>
+    <header class="section-header">
       <h2 class="section-title">{t(lang, "works.title")}</h2>
-      <div class="section-rule" style="background: var(--color-border)"></div>
     </header>
 
-    <div class="works-sort fade-in">
-      <button class="works-sort__btn is-active" data-sort="appeal">Featured</button>
-      <button class="works-sort__btn" data-sort="date">Newest</button>
-    </div>
+    {featured.map((work) => (
+      <article class="feature">
+        <button type="button" class="feature__cover" data-open-work={work.key} aria-label={`${work.title} ${t(lang, "works.detail")}`}>
+          {work.meta.cover && (
+            <Image src={work.meta.cover} alt="" width={800} height={533} class="feature__img" />
+          )}
+        </button>
+        <div class="feature__body">
+          <p class="feature__when">
+            {work.meta.period}{work.role && <> ／ {work.role}</>}
+          </p>
+          <h3 class="feature__title">
+            {work.title}
+            {work.meta.status === "editing" && <span class="status-badge">Editing</span>}
+            {work.meta.status === "wip" && <span class="status-badge">WIP</span>}
+          </h3>
+          <p class="feature__desc">{work.description}</p>
+          {work.impact && (
+            <p class="feature__impact">
+              {work.impact}
+              {work.impactNote && <small>{work.impactNote}</small>}
+            </p>
+          )}
+          {work.meta.tags && <p class="feature__stack">{work.meta.tags.slice(0, 5).join(lang === "ja" ? "、" : ", ")}</p>}
+          <p class="feature__links">
+            <button type="button" class="text-link" data-open-work={work.key}>{t(lang, "works.detail")}</button>
+            {work.meta.live && <a href={work.meta.live} target="_blank" rel="noopener noreferrer" class="text-link">{t(lang, "works.demo")}</a>}
+            {work.meta.github && <a href={work.meta.github} target="_blank" rel="noopener noreferrer" class="text-link">{t(lang, "works.github")}</a>}
+          </p>
+        </div>
+      </article>
+    ))}
 
-    <div class="works-grid">
-      {
-        works.map((work) => (
-          <article
-            class="work-card fade-in"
-            data-open-work={work.key}
-            data-period={work.meta.period?.split("~")[0]}
-            data-order={work.meta.order ?? 999}
-            role="button"
-            tabindex="0"
-            aria-label={`${work.title} ${t(lang, "works.detail")}`}
-          >
-            {work.meta.cover && (
-              <div class="work-card__cover-wrap">
-                <Image
-                  src={work.meta.cover}
-                  alt={work.title}
-                  width={600}
-                  height={400}
-                  class="work-card__cover"
-                />
-              </div>
-            )}
-            <div class="work-card__body">
-              <p class="work-card__period">{work.meta.period}</p>
-              <div class="work-card__title-row">
-                <h3 class="work-card__title">{work.title}</h3>
-                {work.meta.status === "editing" && <span class="status-badge status-badge--editing">✏️ Editing</span>}
-                {work.meta.status === "wip" && <span class="status-badge status-badge--wip">🚧 WIP</span>}
-              </div>
-              <p class="work-card__desc">{work.description}</p>
-              <div class="work-card__tags">
-                {work.meta.tags?.map((tag) => (
-                  <span class="tag tag--light">{tag}</span>
-                ))}
-              </div>
-              <div class="work-card__footer">
-                <div class="work-card__links">
-                  {work.meta.github && (
-                    <a
-                      href={work.meta.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="work-link stop-propagation"
-                    >
-                      {t(lang, "works.github")} →
-                    </a>
-                  )}
-                  {work.meta.live && (
-                    <a
-                      href={work.meta.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="work-link stop-propagation"
-                    >
-                      {t(lang, "works.demo")} →
-                    </a>
-                  )}
-                </div>
-                <span class="work-card__hint">{t(lang, "works.detail")} →</span>
-              </div>
-            </div>
-          </article>
-        ))
-      }
-    </div>
+    {others.length > 0 && (
+      <div class="others">
+        <div class="others__head">
+          <h3 class="others__title">{t(lang, "works.others")}</h3>
+          <div class="works-sort" role="group" aria-label={t(lang, "works.sortAria")}>
+            <button type="button" class="works-sort__btn" data-sort="appeal" aria-pressed="true">Featured</button>
+            <button type="button" class="works-sort__btn" data-sort="date" aria-pressed="false">Newest</button>
+          </div>
+        </div>
+        <ul class="others__list" id="others-list">
+          {others.map((work) => (
+            <li data-period={work.periodStart} data-order={work.meta.order ?? 0}>
+              <button type="button" class="other" data-open-work={work.key}>
+                {work.meta.cover && (
+                  <Image src={work.meta.cover} alt="" width={224} height={150} class="other__img" />
+                )}
+                <span class="other__body">
+                  <span class="other__title">
+                    {work.title}
+                    {work.meta.status === "editing" && <span class="status-badge">Editing</span>}
+                    {work.meta.status === "wip" && <span class="status-badge">WIP</span>}
+                  </span>
+                  <span class="other__desc">{work.description}</span>
+                  <span class="other__year">{work.periodStart.slice(0, 4)}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
   </div>
 
   <!-- Phase 2: Three.js 暗転トランジション差し替えポイント -->
@@ -156,8 +160,8 @@ const works = await Promise.all(
             <p class="modal__period">{work.meta.period}</p>
             <div class="modal__title-row">
               <h2 class="modal__title">{work.title}</h2>
-              {work.meta.status === "editing" && <span class="status-badge status-badge--editing">✏️ Editing</span>}
-              {work.meta.status === "wip" && <span class="status-badge status-badge--wip">🚧 WIP</span>}
+              {work.meta.status === "editing" && <span class="status-badge">Editing</span>}
+              {work.meta.status === "wip" && <span class="status-badge">WIP</span>}
             </div>
             <div class="modal__tags">
               {work.meta.tags?.map((tag) => (
@@ -170,23 +174,13 @@ const works = await Promise.all(
           </div>
           <div class="modal__links">
             {work.meta.github && (
-              <a
-                href={work.meta.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn--ghost"
-              >
-                {t(lang, "works.github")} →
+              <a href={work.meta.github} target="_blank" rel="noopener noreferrer" class="btn btn--ghost">
+                {t(lang, "works.github")}
               </a>
             )}
             {work.meta.live && (
-              <a
-                href={work.meta.live}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn--primary"
-              >
-                {t(lang, "works.demo")} →
+              <a href={work.meta.live} target="_blank" rel="noopener noreferrer" class="btn btn--primary">
+                {t(lang, "works.demo")}
               </a>
             )}
           </div>
@@ -214,155 +208,164 @@ const works = await Promise.all(
 <button class="modal__close-fab" id="modal-close-fab" aria-label={t(lang, "works.close")}>✕</button>
 
 <style>
-  /* ── Sort buttons ─────────────────────────── */
-  .works-sort {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .works-sort__btn {
-    font-family: "DM Mono", monospace;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    color: var(--color-ink-3);
-    padding: 0.3em 0.85em;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: transparent;
-    transition: color 0.15s, border-color 0.15s, background 0.15s;
-  }
-
-  .works-sort__btn:hover {
-    color: var(--color-ink);
-    border-color: var(--color-ink-3);
-  }
-
-  .works-sort__btn.is-active {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
-    background: rgba(255, 48, 29, 0.06);
-  }
-
-  /* ── Works grid ───────────────────────────── */
-  .works-grid {
+  /* ── Featured (top 3) ───────────────────── */
+  .feature {
     display: grid;
-    grid-template-columns: repeat(var(--cols-works), 1fr);
-    gap: 1.5rem;
+    grid-template-columns: 7fr 5fr;
+    gap: 2.5rem;
+    align-items: start;
+    padding-bottom: 3.5rem;
+    margin-bottom: 3.5rem;
+    border-bottom: 1px solid var(--color-border);
   }
 
-  /* ── Card ──────────────────────────────────── */
-  .work-card {
-    background: var(--color-white);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    cursor: pointer;
-    transition:
-      transform 0.2s var(--ease-smooth),
-      border-color 0.2s,
-      box-shadow 0.2s;
-  }
-
-  .work-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--color-accent);
-    box-shadow: 0 8px 24px rgba(255, 48, 29, 0.1);
-  }
-
-  .work-card:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-  }
-
-  .work-card__cover-wrap {
+  .feature__cover {
+    display: block;
+    width: 100%;
     aspect-ratio: 3 / 2;
     overflow: hidden;
     background: var(--color-paper-2);
   }
 
-  .work-card__cover {
+  .feature__img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.4s var(--ease-smooth);
   }
 
-  .work-card:hover .work-card__cover {
-    transform: scale(1.03);
+  .feature__when {
+    font-size: 14px;
+    color: var(--color-ink-2);
   }
 
-  .work-card__body {
-    padding: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    flex: 1;
-  }
-
-  .work-card__period {
-    font-family: "DM Mono", monospace;
-    font-size: 10px;
-    color: var(--color-ink-3);
-    letter-spacing: 0.05em;
-  }
-
-  .work-card__title {
-    font-family: "Noto Sans JP", sans-serif;
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--color-ink);
+  .feature__title {
+    font-size: 1.6rem;
+    font-weight: 700;
     line-height: 1.4;
   }
 
-  .work-card__desc {
-    font-size: 0.8rem;
-    color: var(--color-ink-2);
-    line-height: 1.6;
+  .feature__title .status-badge,
+  .other__title .status-badge {
+    margin-left: 0.5rem;
   }
 
-  .work-card__tags {
+  .feature__desc {
+    margin-top: 0.75rem;
+  }
+
+  /* The red line: who used it and what happened */
+  .feature__impact {
+    margin-top: 1.25rem;
+    padding-left: 0.9rem;
+    border-left: 3px solid var(--color-accent);
+    font-weight: 500;
+  }
+
+  .feature__impact small {
+    display: block;
+    font-weight: 400;
+    font-size: 14px;
+    color: var(--color-ink-2);
+  }
+
+  .feature__stack {
+    margin-top: 1.25rem;
+    font-size: 14px;
+    color: var(--color-ink-2);
+  }
+
+  .feature__links {
+    margin-top: 1.25rem;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 0.5rem 1.25rem;
+    font-size: 15px;
   }
 
-  .work-card__footer {
+  /* ── Other works ────────────────────────── */
+  .others__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: auto;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--color-paper-2);
-  }
-
-  .work-card__links {
-    display: flex;
     gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.5rem;
   }
 
-  .work-link {
-    font-family: "DM Mono", monospace;
-    font-size: 11px;
-    color: var(--color-ink-3);
-    transition: color 0.15s;
+  .others__title {
+    font-size: 1.1rem;
+    font-weight: 700;
   }
 
-  .work-link:hover {
-    color: var(--color-accent);
+  .works-sort {
+    display: inline-flex;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
   }
 
-  .work-card__hint {
-    font-family: "DM Mono", monospace;
-    font-size: 11px;
-    color: var(--color-ink-3);
-    transition: color 0.15s;
+  .works-sort__btn {
+    font-size: 14px;
+    padding: 0.3rem 0.9rem;
+    color: var(--color-ink-2);
   }
 
-  .work-card:hover .work-card__hint {
-    color: var(--color-accent);
+  .works-sort__btn + .works-sort__btn {
+    border-left: 1px solid var(--color-border);
+  }
+
+  .works-sort__btn[aria-pressed="true"] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .others__list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 2.5rem;
+  }
+
+  .other {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 1rem;
+    align-items: center;
+    width: 100%;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+  }
+
+  .other__img {
+    width: 112px;
+    height: 75px;
+    object-fit: cover;
+    background: var(--color-paper-2);
+  }
+
+  .other__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .other__title {
+    font-weight: 700;
+  }
+
+  .other:hover .other__title {
+    color: var(--color-accent-text);
+  }
+
+  .other__desc,
+  .other__year {
+    font-size: 14px;
+    color: var(--color-ink-2);
+  }
+
+  .other__desc {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* ── Modal store (hidden) ───────────────── */
@@ -393,8 +396,8 @@ const works = await Promise.all(
 
   .modal {
     position: relative;
-    background: var(--color-ink);
-    border: 1px solid var(--color-ink-2);
+    background: var(--color-dark);
+    border: 1px solid var(--color-dark-line);
     border-radius: var(--radius-lg);
     width: 100%;
     max-width: 720px;
@@ -429,17 +432,17 @@ const works = await Promise.all(
   }
 
   :global(.modal__period) {
-    font-family: "DM Mono", monospace;
+    font-family: var(--font);
     font-size: 11px;
-    color: var(--color-ink-3);
+    color: var(--color-on-dark-2);
     margin-bottom: 0.4rem;
   }
 
   :global(.modal__title) {
-    font-family: "DM Serif Display", serif;
-    font-size: 1.8rem;
-    font-weight: 400;
-    color: var(--color-paper);
+    font-family: var(--font);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--color-on-dark);
     margin-bottom: 0.75rem;
   }
 
@@ -451,7 +454,7 @@ const works = await Promise.all(
   }
 
   :global(.modal__body) {
-    border-top: 1px solid var(--color-ink-2);
+    border-top: 1px solid var(--color-dark-line);
     padding-top: 1.5rem;
     margin-bottom: 1.5rem;
   }
@@ -460,12 +463,12 @@ const works = await Promise.all(
     display: flex;
     gap: 0.75rem;
     padding-top: 1rem;
-    border-top: 1px solid var(--color-ink-2);
+    border-top: 1px solid var(--color-dark-line);
   }
 
   /* ── Prose (GitHub-like dark) ──────────── */
   :global(.prose) {
-    font-family: "Noto Sans JP", sans-serif;
+    font-family: var(--font);
     font-size: 0.9rem;
     line-height: 1.8;
     color: rgba(247, 244, 239, 0.72);
@@ -478,23 +481,22 @@ const works = await Promise.all(
   :global(.prose h4),
   :global(.prose h5),
   :global(.prose h6) {
-    font-family: "Noto Sans JP", sans-serif;
+    font-family: var(--font);
     font-weight: 700;
-    color: var(--color-paper);
+    color: var(--color-on-dark);
     margin-top: 1.75rem;
     margin-bottom: 0.6rem;
     line-height: 1.3;
   }
 
   :global(.prose h1) {
-    font-family: "DM Serif Display", serif;
-    font-weight: 400;
+    font-weight: 700;
   }
 
   :global(.prose h2) {
     font-size: 1.2rem;
     padding-bottom: 0.4em;
-    border-bottom: 1px solid var(--color-ink-2);
+    border-bottom: 1px solid var(--color-dark-line);
   }
 
   :global(.prose h3) {
@@ -511,7 +513,7 @@ const works = await Promise.all(
 
   :global(.prose strong) {
     font-weight: 400;
-    color: var(--color-paper);
+    color: var(--color-on-dark);
   }
 
   :global(.prose em) {
@@ -544,7 +546,7 @@ const works = await Promise.all(
   }
 
   :global(.prose blockquote) {
-    border-left: 3px solid var(--color-ink-2);
+    border-left: 3px solid var(--color-dark-line);
     padding: 0.3em 1em;
     margin: 0 0 0.9rem;
     color: rgba(247, 244, 239, 0.5);
@@ -555,18 +557,18 @@ const works = await Promise.all(
   }
 
   :global(.prose code) {
-    font-family: "DM Mono", monospace;
+    font-family: var(--font-code);
     font-size: 0.8em;
     background: rgba(247, 244, 239, 0.08);
     border: 1px solid rgba(247, 244, 239, 0.1);
     border-radius: 4px;
     padding: 0.15em 0.4em;
-    color: var(--color-paper);
+    color: var(--color-on-dark);
   }
 
   :global(.prose pre) {
     background: rgba(0, 0, 0, 0.3);
-    border: 1px solid var(--color-ink-2);
+    border: 1px solid var(--color-dark-line);
     border-radius: var(--radius-sm);
     padding: 1rem;
     overflow-x: auto;
@@ -578,7 +580,7 @@ const works = await Promise.all(
     border: none;
     padding: 0;
     font-size: 0.85rem;
-    color: var(--color-paper);
+    color: var(--color-on-dark);
   }
 
   :global(.prose a) {
@@ -593,7 +595,7 @@ const works = await Promise.all(
 
   :global(.prose hr) {
     border: none;
-    border-top: 1px solid var(--color-ink-2);
+    border-top: 1px solid var(--color-dark-line);
     margin: 1.5rem 0;
   }
 
@@ -619,18 +621,18 @@ const works = await Promise.all(
   :global(.prose th) {
     text-align: left;
     padding: 0.5rem 0.75rem;
-    border: 1px solid var(--color-ink-2);
-    font-family: "DM Mono", monospace;
+    border: 1px solid var(--color-dark-line);
+    font-family: var(--font);
     font-size: 11px;
-    color: var(--color-ink-3);
+    color: var(--color-on-dark-2);
     letter-spacing: 0.05em;
     font-weight: 600;
   }
 
   :global(.prose td) {
     padding: 0.5rem 0.75rem;
-    border: 1px solid var(--color-ink-2);
-    color: var(--color-paper);
+    border: 1px solid var(--color-dark-line);
+    color: var(--color-on-dark);
     font-size: 0.85rem;
   }
 
@@ -638,38 +640,6 @@ const works = await Promise.all(
     background: rgba(247, 244, 239, 0.02);
   }
 
-  /* ── Status badges ───────────────────────── */
-  .work-card__title-row {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  :global(.status-badge) {
-    display: inline-flex;
-    align-items: center;
-    font-family: "DM Mono", monospace;
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    padding: 0.2em 0.5em;
-    border-radius: 3px;
-    white-space: nowrap;
-    line-height: 1.5;
-  }
-
-  :global(.status-badge--editing) {
-    background: rgba(251, 191, 36, 0.12);
-    color: #92670c;
-    border: 1px solid rgba(251, 191, 36, 0.4);
-  }
-
-  :global(.status-badge--wip) {
-    background: rgba(249, 115, 22, 0.12);
-    color: #9a3412;
-    border: 1px solid rgba(249, 115, 22, 0.3);
-  }
 
   :global(.modal__title-row) {
     display: flex;
@@ -683,20 +653,8 @@ const works = await Promise.all(
     margin-bottom: 0;
   }
 
-  :global(.modal__header .status-badge--editing) {
-    color: #fbbf24;
-    background: rgba(251, 191, 36, 0.15);
-    border-color: rgba(251, 191, 36, 0.35);
-  }
-
-  :global(.modal__header .status-badge--wip) {
-    color: #fb923c;
-    background: rgba(249, 115, 22, 0.15);
-    border-color: rgba(249, 115, 22, 0.3);
-  }
-
   @keyframes float-hint {
-    0%, 100% { transform: translateX(-50%) translateY(4); }
+    0%, 100% { transform: translateX(-50%) translateY(4px); }
     50%       { transform: translateX(-50%) translateY(-12px); }
   }
 
@@ -706,7 +664,7 @@ const works = await Promise.all(
     top: 2rem;
     left: 50%;
     transform: translateX(-50%);
-    font-family: "DM Mono", monospace;
+    font-family: var(--font);
     font-size: 16px;
     letter-spacing: 0.1em;
     color: rgba(247, 244, 239, 0.678);
@@ -744,8 +702,8 @@ const works = await Promise.all(
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: var(--color-ink-2);
-      color: var(--color-paper);
+      background: var(--color-dark-line);
+      color: var(--color-on-dark);
       font-size: 1rem;
       z-index: 300;
       opacity: 0;
@@ -757,33 +715,38 @@ const works = await Promise.all(
       pointer-events: auto;
     }
   }
+
+  @media (max-width: 767px) {
+    .feature {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .others__list {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>
 
 <script>
-  // ── Sort ──────────────────────────────────
-  const grid = document.querySelector<HTMLElement>(".works-grid")!;
+  // ── Sort (other works only; the featured three stay put) ──
+  const list = document.getElementById("others-list");
+  const sortButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".works-sort__btn"));
 
   function sortWorks(mode: "date" | "appeal") {
-    const cards = Array.from(grid.querySelectorAll<HTMLElement>(".work-card"));
-    cards.sort((a, b) => {
-      if (mode === "date") {
-        return (b.dataset.period ?? "").localeCompare(a.dataset.period ?? "");
-      }
-      const orderDiff = Number(b.dataset.order ?? 0) - Number(a.dataset.order ?? 0);
-      if (orderDiff !== 0) return orderDiff;
-      return (b.dataset.period ?? "").localeCompare(a.dataset.period ?? "");
+    if (!list) return;
+    const items = Array.from(list.children) as HTMLElement[];
+    items.sort((a, b) => {
+      const byDate = (b.dataset.period ?? "").localeCompare(a.dataset.period ?? "");
+      if (mode === "date") return byDate;
+      return Number(b.dataset.order ?? 0) - Number(a.dataset.order ?? 0) || byDate;
     });
-    cards.forEach((c) => grid.appendChild(c));
+    items.forEach((li) => list.appendChild(li));
+    sortButtons.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.sort === mode)));
   }
 
-  sortWorks("appeal");
-
-  document.querySelectorAll<HTMLButtonElement>(".works-sort__btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".works-sort__btn").forEach((b) => b.classList.remove("is-active"));
-      btn.classList.add("is-active");
-      sortWorks(btn.dataset.sort as "date" | "appeal");
-    });
+  sortButtons.forEach((btn) => {
+    btn.addEventListener("click", () => sortWorks(btn.dataset.sort as "date" | "appeal"));
   });
 
   // ── Modal ─────────────────────────────────
@@ -857,23 +820,10 @@ const works = await Promise.all(
   // 初期表示
   syncFromUrl();
 
-  // カード全体クリックでモーダルを開く
-  document.querySelectorAll<HTMLElement>("[data-open-work]").forEach((card) => {
-    card.addEventListener("click", () => openModal(card.dataset.openWork!));
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openModal(card.dataset.openWork!);
-      }
-    });
+  // 画像・「詳しく読む」・一覧の行（どれも button）でモーダルを開く
+  document.querySelectorAll<HTMLElement>("[data-open-work]").forEach((trigger) => {
+    trigger.addEventListener("click", () => openModal(trigger.dataset.openWork!));
   });
-
-  // GitHub / Demo リンクはカードのクリックに伝播させない
-  document
-    .querySelectorAll<HTMLAnchorElement>(".stop-propagation")
-    .forEach((link) => {
-      link.addEventListener("click", (e) => e.stopPropagation());
-    });
 
   closeFab?.addEventListener("click", closeModal);
 

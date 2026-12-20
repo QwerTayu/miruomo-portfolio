@@ -1,151 +1,135 @@
 ---
 import { t } from '../../i18n/ui';
 import { resolveLang } from '../../i18n/lang';
-import { timeline } from '../../data/timeline';
+import { timeline, type TimelineEntry } from '../../data/timeline';
 
 const lang = resolveLang(Astro.currentLocale);
+
+// period: "2024/06", "2024/06~", "2022/01~2025/01"（〜 も同じ扱い）
+function parsePeriod(period: string) {
+  const [start, end] = period.split(/[~〜]/).map(s => s.trim());
+  const [year, month] = start.split('/').map(Number);
+  const [endYear, endMonth] = end ? end.split('/').map(Number) : [];
+  return { year, month, isRange: period.includes('~') || period.includes('〜'), endYear, endMonth };
+}
+
+const monthNameEn = (m: number) =>
+  new Date(2000, m - 1, 1).toLocaleString('en-US', { month: 'short' });
+
+function whenLabel(period: string): string {
+  const p = parsePeriod(period);
+  const start = lang === 'ja' ? `${p.month}月` : monthNameEn(p.month);
+  if (!p.isRange) return start;
+  if (!p.endYear) return lang === 'ja' ? `${start}〜` : `${start} –`;
+  const sameYear = p.endYear === p.year;
+  const end = lang === 'ja'
+    ? (sameYear ? `${p.endMonth}月` : `${p.endYear}年${p.endMonth}月`)
+    : (sameYear ? monthNameEn(p.endMonth!) : `${monthNameEn(p.endMonth!)} ${p.endYear}`);
+  return lang === 'ja' ? `${start}〜${end}` : `${start} – ${end}`;
+}
+
+// 新しい順に並べ、開始の年ごとにまとめる
+const sorted = [...timeline].sort((a, b) => {
+  const pa = parsePeriod(a.period);
+  const pb = parsePeriod(b.period);
+  return pb.year - pa.year || pb.month - pa.month;
+});
+
+const years = new Map<number, TimelineEntry[]>();
+for (const entry of sorted) {
+  const { year } = parsePeriod(entry.period);
+  years.set(year, [...(years.get(year) ?? []), entry]);
+}
 ---
 
-<section id="timeline" class="section section--light timeline">
+<section id="timeline" class="section timeline">
   <div class="container">
-    <header class="section-header fade-in">
-      <p class="section-label">{t(lang, 'timeline.label')}</p>
+    <header class="section-header">
       <h2 class="section-title">{t(lang, 'timeline.title')}</h2>
-      <div class="section-rule"></div>
     </header>
 
-    <div class="timeline-track">
-      <div class="timeline-line" aria-hidden="true"></div>
-
-      {timeline.map(entry => (
-        <div class={`timeline-item timeline-item--${entry.side} fade-in`}>
-          <div class="timeline-dot" aria-hidden="true"></div>
-          <div class="timeline-card">
-            <p class="timeline-card__date">{entry.period}</p>
-            <p class="timeline-card__title">{entry.title[lang]}</p>
-            {entry.detail && (
-              <p class="timeline-card__detail">{entry.detail[lang]}</p>
-            )}
-          </div>
-        </div>
+    <dl class="timeline-years">
+      {[...years].map(([year, entries]) => (
+        <>
+          <dt class="timeline-year">{year}</dt>
+          <dd class="timeline-entries">
+            <ul>
+              {entries.map(entry => (
+                <li class="timeline-entry">
+                  <span class="timeline-entry__when">{whenLabel(entry.period)}</span>
+                  <span class="timeline-entry__body">
+                    {entry.title[lang]}
+                    {entry.detail && <small>{entry.detail[lang]}</small>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </>
       ))}
-    </div>
+    </dl>
   </div>
 </section>
 
 <style>
-  .timeline {
-    /* background inherited from section--light */
-  }
-
-  .timeline-track {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 2.5rem;
-    padding: 0 0 1rem;
-  }
-
-  .timeline-line {
-    position: absolute;
-    left: 50%;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: var(--color-border);
-    transform: translateX(-50%);
-  }
-
-  .timeline-item {
-    position: relative;
+  .timeline-years {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
+    grid-template-columns: 6rem 1fr;
+    column-gap: 2rem;
   }
 
-  /* Dot */
-  .timeline-dot {
-    position: absolute;
-    left: 50%;
-    top: 0.9rem;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--color-accent);
-    transform: translateX(-50%);
-    box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 4px var(--color-border);
-    z-index: 1;
+  .timeline-year {
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-border);
   }
 
-  /* Card */
-  .timeline-card {
-    background: var(--color-white);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 0.9rem 1.1rem;
-    max-width: 320px;
-    transition: border-color 0.2s;
+  .timeline-entries {
+    padding: 0.75rem 0 1.75rem;
+    border-top: 1px solid var(--color-border);
   }
 
-  .timeline-card:hover {
-    border-color: var(--color-accent);
+  .timeline-entries ul {
+    display: grid;
+    gap: 0.75rem;
   }
 
-  .timeline-card__date {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    color: var(--color-accent);
-    letter-spacing: 0.05em;
-    margin-bottom: 0.35rem;
+  .timeline-entry {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: 1rem;
   }
 
-  .timeline-card__title {
-    font-size: 0.9rem;
-    color: var(--color-ink);
-    font-weight: 400;
-    line-height: 1.5;
+  .timeline-entry__when {
+    color: var(--color-ink-2);
+    font-size: 14px;
+    padding-top: 0.15rem;
   }
 
-  .timeline-card__detail {
-    font-size: 0.78rem;
-    color: var(--color-ink-3);
-    margin-top: 0.35rem;
-    line-height: 1.5;
+  .timeline-entry__body small {
+    display: block;
+    color: var(--color-ink-2);
+    font-size: 14px;
   }
 
-  /* Left item: card on left side */
-  .timeline-item--left .timeline-card {
-    grid-column: 1;
-    margin-left: auto;
-    margin-right: 2rem;
-  }
-
-  /* Right item: card on right side */
-  .timeline-item--right .timeline-card {
-    grid-column: 2;
-    margin-left: 2rem;
-  }
-
-  /* Mobile — single column */
   @media (max-width: 767px) {
-    .timeline-line {
-      left: 16px;
-    }
-
-    .timeline-item {
+    .timeline-years {
       grid-template-columns: 1fr;
-      padding-left: 3rem;
     }
 
-    .timeline-dot {
-      left: 16px;
+    .timeline-year {
+      border-top-color: var(--color-rule);
     }
 
-    .timeline-item--left .timeline-card,
-    .timeline-item--right .timeline-card {
-      grid-column: 1;
-      margin: 0;
-      max-width: 100%;
+    .timeline-entries {
+      border-top: none;
+      padding-top: 0.25rem;
+    }
+
+    .timeline-entry {
+      grid-template-columns: 1fr;
+      gap: 0;
     }
   }
 </style>
