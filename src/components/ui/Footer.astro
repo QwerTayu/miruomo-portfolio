@@ -22,10 +22,10 @@ const updatedIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).
 const updatedLabel = updatedIso.replaceAll('-', '/');
 
 // 最後のコミットメッセージ。main は PR のマージコミットなので、マージを除いた最新を使う。
-// 先頭の gitmoji とバージョンだけのコミット（例: "2.9.1"）は飛ばす
+// 先頭の gitmoji（🧑‍💻 のように ZWJ でつないだものも）を消し、バージョンだけのコミット（例: "2.9.1"）は飛ばす
 const lastMessage = git('log -20 --no-merges --format=%s')
   .split('\n')
-  .map(s => s.replace(/^\p{Extended_Pictographic}️?\s*/u, '').trim())
+  .map(s => s.replace(/^\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*\s*/u, '').trim())
   .find(s => s && !/^v?\d+\.\d+\.\d+$/.test(s));
 ---
 
