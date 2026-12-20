@@ -199,6 +199,7 @@ const others = byAppeal.slice(3);
   class="modal-overlay"
   id="modal-overlay"
   aria-hidden="true"
+  inert
   role="dialog"
   aria-modal="true"
   aria-label={t(lang, "works.modalAria")}
@@ -209,7 +210,7 @@ const others = byAppeal.slice(3);
   </div>
 </div>
 
-<button class="modal__close-fab" id="modal-close-fab" aria-label={t(lang, "works.close")}>✕</button>
+<button class="modal__close-fab" id="modal-close-fab" aria-label={t(lang, "works.close")} inert>✕</button>
 
 <style>
   /* ── Featured (top 3) ───────────────────── */
@@ -448,6 +449,10 @@ const others = byAppeal.slice(3);
     font-weight: 700;
     color: var(--color-on-dark);
     margin-bottom: 0.75rem;
+  }
+  /* 開いたときにフォーカスを移すだけの場所なので、輪は出さない */
+  :global(.modal__title:focus) {
+    outline: none;
   }
 
   :global(.modal__tags) {
@@ -758,6 +763,12 @@ const others = byAppeal.slice(3);
   const modalContent = document.getElementById("modal-content")!;
   const closeFab = document.getElementById("modal-close-fab");
 
+  // 開いている間は、モーダルの外（ナビ・本文）を inert にして Tab で出ないようにする。
+  // モーダルと閉じるボタンを body の直下に移し、それ以外の body の子を inert にする。
+  document.body.append(overlay, ...(closeFab ? [closeFab] : []));
+  let inerted: Element[] = [];
+  let returnFocus: HTMLElement | null = null;
+
   function showModal(workId: string) {
     const source = document.getElementById(`work-modal-${workId}`);
     if (!source) return;
@@ -778,15 +789,37 @@ const others = byAppeal.slice(3);
     });
     overlay.classList.add("is-open");
     overlay.setAttribute("aria-hidden", "false");
+    overlay.inert = false;
+    if (closeFab) closeFab.inert = false;
+    if (inerted.length === 0) {
+      inerted = [...document.body.children].filter(
+        (el) => el !== overlay && el !== closeFab && !(el as HTMLElement).inert,
+      );
+      inerted.forEach((el) => ((el as HTMLElement).inert = true));
+    }
     document.body.style.overflow = "hidden";
     closeFab?.classList.add("is-open");
+    // 開いたら作品名にフォーカスを移す（読み上げも作品名から始まる）
+    const title = modalContent.querySelector<HTMLElement>(".modal__title");
+    if (title) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
   }
 
   function hideModal() {
+    const wasOpen = overlay.classList.contains("is-open");
     overlay.classList.remove("is-open");
     overlay.setAttribute("aria-hidden", "true");
+    overlay.inert = true;
+    if (closeFab) closeFab.inert = true;
+    inerted.forEach((el) => ((el as HTMLElement).inert = false));
+    inerted = [];
     document.body.style.overflow = "";
     closeFab?.classList.remove("is-open");
+    // 閉じたら、開いたボタンにフォーカスを戻す
+    if (wasOpen && returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+    returnFocus = null;
   }
 
   function openModal(workId: string) {
@@ -826,7 +859,10 @@ const others = byAppeal.slice(3);
 
   // 画像・「詳しく読む」・一覧の行（どれも button）でモーダルを開く
   document.querySelectorAll<HTMLElement>("[data-open-work]").forEach((trigger) => {
-    trigger.addEventListener("click", () => openModal(trigger.dataset.openWork!));
+    trigger.addEventListener("click", () => {
+      returnFocus = trigger;
+      openModal(trigger.dataset.openWork!);
+    });
   });
 
   closeFab?.addEventListener("click", closeModal);
