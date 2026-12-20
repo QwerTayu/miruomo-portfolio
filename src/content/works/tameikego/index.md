@@ -8,6 +8,9 @@ period: "2023/12〜2026/03"
 order: 4
 cover: "./figures/hero.jpg"
 status: published
+role: "リードエンジニア"
+impact: "約1,000人が利用、チェックインは約10,000回"
+impactNote: "10代以下から70代まで。高齢の方が多いとわかり、手順を減らして文字を大きくしました"
 ---
 
 ## サービス概要

@@ -1,6 +1,9 @@
 ---
 title: "Tanabata Online Tanzaku"
 description: "An icebreaker web app where everyone writes tanzaku wishes and hangs them up, no login needed"
+role: "Solo project"
+impact: "Used by about 30 people on the day it was built"
+impactNote: "People liked it, so I rebuilt it with abuse protection and opened it to people outside the club"
 ---
 
 ## Service Overview

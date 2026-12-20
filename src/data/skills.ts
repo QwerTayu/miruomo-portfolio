@@ -4,8 +4,7 @@ export type Skill = {
 };
 
 export const manualSkills: Skill[] = [
-  { name: 'Go',   source: 'manual' },
-  { name: 'SQL',      source: 'manual' },
+  { name: 'Go',       source: 'manual' },
   { name: 'SQL',      source: 'manual' },
   { name: 'Firebase', source: 'manual' },
   { name: 'Figma',    source: 'manual' },

@@ -2,46 +2,61 @@
 import { execSync } from 'node:child_process';
 import { t } from '../../i18n/ui';
 import { resolveLang } from '../../i18n/lang';
+import pkg from '../../../package.json';
 
 const lang = resolveLang(Astro.currentLocale);
 
-// 最終更新日は最新コミットの日付を使う（週次 cron の再ビルドで日付が進まないように）
-let updatedAt: Date;
-try {
-  updatedAt = new Date(execSync('git log -1 --format=%cI', { encoding: 'utf8' }).trim());
-} catch {
-  updatedAt = new Date();
+function git(args: string): string {
+  try {
+    return execSync(`git ${args}`, { encoding: 'utf8' }).trim();
+  } catch {
+    return '';
+  }
 }
+
+// 最終更新日は最新コミットの日付を使う（週次 cron の再ビルドで日付が進まないように）
+let updatedAt = new Date(git('log -1 --format=%cI'));
 if (Number.isNaN(updatedAt.getTime())) updatedAt = new Date();
 
 const updatedIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).format(updatedAt);
 const updatedLabel = updatedIso.replaceAll('-', '/');
+
+// 最後のコミットメッセージ。main は PR のマージコミットなので、マージを除いた最新を使う。
+// 見る人に関係のある、サイトの中身（src・public）を変えたコミットだけを拾う。
+// 先頭の gitmoji（🧑‍💻 のように ZWJ でつないだものも）を消し、バージョンだけのコミット（例: "2.9.1"）は飛ばす
+const lastMessage = git('log -20 --no-merges --format=%s -- src public')
+  .split('\n')
+  .map(s => s.replace(/^\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*\s*/u, '').trim())
+  .find(s => s && !/^v?\d+\.\d+\.\d+$/.test(s));
 ---
 
-<footer class="footer">
+<footer class="footer is-dark">
   <div class="container">
-    <p class="footer__copy">© 2026 miruomo.com</p>
-    <p class="footer__updated">
+    <p>
       {t(lang, 'footer.updated')}: <time datetime={updatedIso}>{updatedLabel}</time>
+      <span class="footer__version">v{pkg.version}</span>
     </p>
+    {lastMessage && <p class="footer__commit">{lastMessage}</p>}
+    <p class="footer__copy">© 2026 miruomo.com</p>
   </div>
 </footer>
 
 <style>
   .footer {
-    padding: 2rem 0;
-    border-top: 1px solid var(--color-ink-2);
+    padding: 2rem 0 3rem;
+    font-size: 14px;
+    color: var(--color-on-dark-2);
   }
 
-  .footer__copy,
-  .footer__updated {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    color: var(--color-ink-3);
-    text-align: center;
+  .footer__version {
+    margin-left: 0.75rem;
   }
 
-  .footer__updated {
-    margin-top: 0.25rem;
+  .footer__commit {
+    color: var(--color-on-dark);
+  }
+
+  .footer__copy {
+    margin-top: 0.75rem;
   }
 </style>

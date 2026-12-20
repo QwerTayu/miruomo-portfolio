@@ -13,9 +13,9 @@ https://miruomo.com/ （英語版：https://miruomo.com/en/）
 | セクション | 内容 |
 |---|---|
 | Hero | 名前と肩書き |
+| Works | 並び順（`order`）の上位 3 件を、役割と成果つきで大きく表示。残りは一覧で、Featured（並び順）と Newest（新しい順）で並べ替えられる。クリックすると作品の詳細をモーダルで表示（`/?work=<id>` で直接開ける） |
 | About | プロフィール、SNS リンク、スキル（GitHub の言語割合をビルド時に集計） |
-| Timeline | 経歴 |
-| Works | 作品カード。クリックすると作品の詳細をモーダルで表示（`/?work=<id>` で直接開ける） |
+| Timeline | 経歴（年ごとの表） |
 | Articles | Zenn の記事（ビルド時に API から取得）と、手動で登録した記事 |
 
 日本語（`/`）と英語（`/en/`）に対応しています。
@@ -66,7 +66,7 @@ npm run dev            # http://localhost:4321
 | Zenn 以外の記事 | `src/data/articles.ts` |
 | 画面の文言 | `src/i18n/ui.ts`（日本語・英語の両方） |
 
-作品の frontmatter（タイトル、タグ、リンク、期間、並び順、公開状態など）は `src/content.config.ts` のスキーマで定義しています。英語版の `index.en.md` には `title`・`description` と本文だけを書き、それ以外の項目は日本語版の値が使われます。
+作品の frontmatter（タイトル、タグ、リンク、期間、並び順、公開状態など）は `src/content.config.ts` のスキーマで定義しています。英語版の `index.en.md` には `title`・`description` と本文を書き、上位 3 件の作品では `role`・`impact`・`impactNote` も書きます（英語版で省いた項目は日本語版の値が出ます）。それ以外の項目は日本語版の値が使われます。
 
 ## デプロイ
 

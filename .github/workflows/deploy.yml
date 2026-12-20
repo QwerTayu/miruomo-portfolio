@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Checkout your repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # フッターに最後のコミットメッセージを出すため、履歴をすべて取る
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:

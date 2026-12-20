@@ -120,11 +120,16 @@ public/
 
 ### Design tokens
 
-All CSS custom properties are defined in `src/styles/global.css`. Key values:
+All CSS custom properties are defined in `src/styles/global.css` (redesigned in v3.0.0). Key values:
 
-- `--color-accent: #FF301D` (Film Red — primary accent)
-- `--color-ink: #1A1714` (dark background)
-- `--color-paper: #F7F4EF` (light section background)
-- Fonts: DM Serif Display (headings), DM Mono (labels/code), Noto Sans JP (body)
+- Dark brown surfaces (navbar, hero, footer, work modal) use the `.is-dark` class: `--color-dark: #1C1512`, text `--color-on-dark: #E3D7C9`
+- Body sections sit on grey paper: `--color-paper: #DCD8D2`, text `--color-ink: #1C1512`
+- `--color-accent: #FF301D` (Film Red) is used sparingly: the period in "miruomo.com", the red line beside a featured work's `impact`, text links (`--color-accent-text` on paper), and the dot under the current nav item
+- Font: IBM Plex Sans JP only (400/500/700). No serif, no monospace labels; code in the modal uses `--font-code`
+- Avoid: tracked all-caps labels above headings, `→` on links, per-section fade-in animations
 - `--ease-smooth: cubic-bezier(0.25, 0.1, 0.25, 1)`
 - `--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1)`
+
+**Works layout:** the top three works by Featured order (`order` desc, then newest) are shown as large rows with `role`, `impact` and `impactNote` from frontmatter (set them in both `index.md` and `index.en.md`). The rest are a compact list that the Featured / Newest buttons re-sort; the large three never move.
+
+**Footer:** shows the last commit date, the `package.json` version, and the latest non-merge commit subject (gitmoji and version-only commits are skipped). CI checks out with `fetch-depth: 0` for this.

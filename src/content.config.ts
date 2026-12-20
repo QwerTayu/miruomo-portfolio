@@ -15,9 +15,10 @@ const works = defineCollection({
     },
   }),
   // index.md (ja) is canonical: it must set every field below.
-  // index.en.md (en) only needs title/description + the markdown body —
-  // the rest is always read from the ja entry, so they're optional here
-  // purely to let the same schema validate both files.
+  // index.en.md (en) needs title/description + the markdown body, plus
+  // role/impact/impactNote on the three featured works (each falls back to
+  // ja when left out). The rest is always read from the ja entry, so they're
+  // optional here purely to let the same schema validate both files.
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -29,6 +30,11 @@ const works = defineCollection({
       order: z.number().optional(),
       cover: image().optional(),
       status: z.enum(["hidden", "editing", "wip", "published"]).default("published"),
+      // Shown only on the three featured works. Language-specific, so set
+      // them in both index.md and index.en.md (en falls back to ja).
+      role: z.string().optional(),
+      impact: z.string().optional(),
+      impactNote: z.string().optional(),
     }),
 });
 
