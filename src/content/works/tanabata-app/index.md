@@ -8,6 +8,9 @@ period: "2026/07〜2026/10"
 order: 2
 cover: "./figures/hero.jpg"
 status: published
+role: "個人開発"
+impact: "その日のうちに約30人が使用"
+impactNote: "好評だったので、不正対策をした版を作ってサークルの外にも公開しました"
 ---
 
 ## サービス概要

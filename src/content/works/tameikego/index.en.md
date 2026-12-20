@@ -1,6 +1,9 @@
 ---
 title: "Tameike GO!"
 description: "A digital stamp rally web app for visiting tameike (irrigation ponds) in Hyogo's Higashi-Harima area"
+role: "Lead engineer"
+impact: "About 1,000 users and 10,000 check-ins"
+impactNote: "From teens to people in their 70s. When we saw many older users, we cut steps and made the text larger"
 ---
 
 ## Service Overview

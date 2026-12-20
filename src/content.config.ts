@@ -29,6 +29,11 @@ const works = defineCollection({
       order: z.number().optional(),
       cover: image().optional(),
       status: z.enum(["hidden", "editing", "wip", "published"]).default("published"),
+      // Shown only on the three featured works. Language-specific, so set
+      // them in both index.md and index.en.md (en falls back to ja).
+      role: z.string().optional(),
+      impact: z.string().optional(),
+      impactNote: z.string().optional(),
     }),
 });
 

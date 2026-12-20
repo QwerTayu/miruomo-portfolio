@@ -8,6 +8,9 @@ period: "2025/12"
 order: 3
 cover: "./figures/hero.jpg"
 status: published
+role: "チーム開発"
+impact: "HACK U KOSEN 2025 OSAKA 優秀賞（審査員賞）"
+impactNote: "約2週間のハッカソンで開発"
 ---
 
 ## サービス概要

@@ -1,6 +1,9 @@
 ---
 title: "Catch-Talk"
 description: "An entertainment app that shows how a conversation flows"
+role: "Team project"
+impact: "Judges' Award at HACK U KOSEN 2025 OSAKA"
+impactNote: "Built in a hackathon of about two weeks"
 ---
 
 ## Service Overview
