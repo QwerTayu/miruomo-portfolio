@@ -71,7 +71,7 @@ const en = {
   "about.skills": "Skills",
   "about.interests": "Interests",
   "about.lab": "Lab",
-  "about.labName": "Machine Learning Theory Lab",
+  "about.labName": "Theory of Machine Learning Laboratory",
   "about.avatarAlt": "Profile photo",
   "about.avatarAltNotion": "Profile photo (Notion style)",
   "about.avatarToggleLabel": "Profile photo (click to flip)",
