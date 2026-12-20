@@ -51,6 +51,10 @@ const works = await Promise.all(
       impact: localized.data.impact ?? g.ja.data.impact,
       impactNote: localized.data.impactNote ?? g.ja.data.impactNote,
       periodStart: g.ja.data.period?.split(/[~〜]/)[0] ?? "",
+      // 英語のページでは「〜」を en dash にする（経歴の表と同じ書き方）
+      periodLabel: lang === "ja"
+        ? g.ja.data.period
+        : g.ja.data.period?.replace(/\s*[~〜]\s*/, " – "),
       rendered,
     };
   }),
@@ -81,7 +85,7 @@ const others = byAppeal.slice(3);
         </button>
         <div class="feature__body">
           <p class="feature__when">
-            {work.meta.period}{work.role && <> ／ {work.role}</>}
+            {work.periodLabel}{work.role && <>{lang === "ja" ? " ／ " : " / "}{work.role}</>}
           </p>
           <h3 class="feature__title">
             {work.title}
@@ -157,7 +161,7 @@ const others = byAppeal.slice(3);
             />
           )}
           <div class="modal__header">
-            <p class="modal__period">{work.meta.period}</p>
+            <p class="modal__period">{work.periodLabel}</p>
             <div class="modal__title-row">
               <h2 class="modal__title">{work.title}</h2>
               {work.meta.status === "editing" && <span class="status-badge">Editing</span>}
