@@ -163,7 +163,8 @@ body {
 .btn--primary:hover {
   background: var(--color-accent);
   border-color: var(--color-accent);
-  color: #FFFFFF;
+  /* 白だと赤の上で 3.69:1 になるので、焦げ茶にして 4.88:1 にする */
+  color: var(--color-dark);
 }
 
 .btn--ghost {
