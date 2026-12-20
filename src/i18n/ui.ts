@@ -67,7 +67,7 @@ const en = {
   "hero.cta2": "About me",
 
   "about.title": "About me",
-  "about.bio": "I graduated from Akashi College and transferred to Nagaoka University of Technology. On the Gidaisai festival committee, I am the PM of the committee's in-house apps in the IT team. I like taking photos.",
+  "about.bio": "I graduated from Akashi College and transferred to Nagaoka University of Technology. On the NUTFes (Nagaoka University of Technology Festival) Committee, I am the PM of the committee's in-house apps in the IT team. I like taking photos.",
   "about.skills": "Skills",
   "about.interests": "Interests",
   "about.lab": "Lab",

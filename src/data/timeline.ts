@@ -168,7 +168,7 @@ export const timeline: TimelineEntry[] = [
     period: '2026/04',
     title: {
       ja: '技大祭実行委員会情報局「NUTMEG」 入局',
-      en: 'Joined NUTMEG, the IT team of the Gidai Festival Committee',
+      en: 'Joined NUTMEG, the IT team of the NUTFes (Nagaoka University of Technology Festival) Committee',
     },
     detail: null,
     type: 'activity',
